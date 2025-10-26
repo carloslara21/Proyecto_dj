@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Menú Principal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Fondo degradado entre verde y amarillo */
+        body {
+            background: linear-gradient(to right, #28a745, #ffc107); /* Verde a amarillo */
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .custom-header {
+            background-color: rgba(0, 0, 0, 0.7); /* Header semi-transparente */
+        }
+
+        .menu-container {
+            background-color: rgba(255, 255, 255, 0.9); /* Fondo blanco semi-transparente */
+            padding: 20px;
+            border-radius: 15px;
+            color: #000;
+        }
+
+        .menu-container .btn-primary {
+            background-color: #28a745; /* Verde */
+            border-color: #28a745;
+        }
+
+        .menu-container .btn-success {
+            background-color: #ffc107; /* Amarillo */
+            border-color: #ffc107;
+            color: #000;
+        }
+
+        .menu-container .btn-info {
+            background-color: #198754; /* Verde oscuro */
+            border-color: #198754;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark custom-header fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'menu_principal' %}">
+            <img src="{% static 'usuarios/images/logo.png' %}" alt="Logo" width="40" height="40" class="d-inline-block align-text-top">
+            Mi Web
+        </a>
+        <div></div>
+    </div>
+</nav>
+
+<div style="padding-top: 70px;"></div>
+
+<div class="container mt-5 menu-container">
+    <h1 class="mb-4">Menú Principal</h1>
+    <p>Bienvenido al panel de gestión de clientes.</p>
+
+    <a href="{% url 'lista_clientes' %}" class="btn btn-primary mb-2">Lista de Clientes</a>
+    <a href="{% url 'crear_cliente' %}" class="btn btn-success mb-2">Crear Cliente</a>
+    <a href="{% url 'productos' %}" class="btn btn-info mb-2">Productos</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

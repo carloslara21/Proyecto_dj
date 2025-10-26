@@ -1,0 +1,95 @@
+{% extends 'usuarios/base.html' %}
+
+{% block title %}Productos{% endblock %}
+{% block header_color %}#2ecc71{% endblock %}  {# Verde intenso #}
+{% block brand_name %}Productos{% endblock %}
+
+{% block navbar_links %}
+<a href="{% url 'lista_clientes' %}" class="btn btn-primary me-2 rounded-pill">Clientes</a>
+<a href="{% url 'crear_cliente' %}" class="btn btn-success me-2 rounded-pill">Crear Cliente</a>
+<a href="{% url 'productos' %}" class="btn btn-info rounded-pill">Productos</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(to right, #28a745, #ffc107); /* Verde a amarillo */
+        min-height: 100vh;
+        color: #000;
+    }
+
+    .card {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        padding: 20px;
+    }
+
+    table.table {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    table.table th,
+    table.table td {
+        border: none;
+    }
+
+    .btn {
+        border-radius: 20px;
+    }
+</style>
+
+<div class="container mt-3">
+    <h1 class="mb-4">Productos</h1>
+
+    <!-- Botón para mostrar el formulario -->
+    <button class="btn btn-success mb-3 rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#formAgregarProducto">
+        Agregar Producto
+    </button>
+
+    <!-- Formulario para agregar producto -->
+    <div class="collapse mb-3" id="formAgregarProducto">
+        <form method="POST" class="card card-body">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input type="text" name="nombre" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="precio" class="form-label">Precio</label>
+                <input type="number" name="precio" step="0.01" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="stock" class="form-label">Stock</label>
+                <input type="number" name="stock" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+    </div>
+
+    <!-- Tabla de productos -->
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for producto in productos %}
+            <tr>
+                <td>{{ producto.nombre }}</td>
+                <td>${{ producto.precio }}</td>
+                <td>{{ producto.stock }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No hay productos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
