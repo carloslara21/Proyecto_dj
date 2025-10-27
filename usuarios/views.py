@@ -1,89 +1,42 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Cliente, Producto
-from .forms import ClienteForm
+from django.contrib.auth.decorators import login_required
+from .models import Producto, CarritoItem
 
-from django.contrib import messages
-from django.shortcuts import render, redirect
-from .forms import ClienteForm
-
-from django.shortcuts import render
-
-def menu_principal(request):
-    return render(request, 'usuarios/menu_principal.html')
-
-# Listar clientes
-def lista_clientes(request):
-    query = request.GET.get('q')  # Obtenemos el valor del input de búsqueda
-    if query:
-        # Filtramos por nombre, correo o teléfono
-        clientes = Cliente.objects.filter(
-            nombre__icontains=query
-        ) | Cliente.objects.filter(
-            correo__icontains=query
-        ) | Cliente.objects.filter(
-            telefono__icontains=query
-        )
-    else:
-        clientes = Cliente.objects.all()
-    
-    return render(request, 'usuarios/lista_clientes.html', {'clientes': clientes, 'query': query})
-
-# Crear cliente
-def crear_cliente(request):
-    if request.method == 'POST':
-        form = ClienteForm(request.POST)
-        if form.is_valid():
-            form.save()
-            # Agregar mensaje de éxito
-            messages.success(request, 'Cliente creado exitosamente.')
-            return redirect('lista_clientes')
-    else:
-        form = ClienteForm()
-    return render(request, 'usuarios/crear_cliente.html', {'form': form})
-
-# Editar cliente
-def editar_cliente(request, pk):
-    cliente = get_object_or_404(Cliente, pk=pk)
-    if request.method == 'POST':
-        form = ClienteForm(request.POST, instance=cliente)
-        if form.is_valid():
-            form.save()
-            # Mensaje de éxito
-            messages.success(request, 'Cliente actualizado exitosamente.')
-            return redirect('lista_clientes')
-    else:
-        form = ClienteForm(instance=cliente)
-    return render(request, 'usuarios/editar_cliente.html', {'form': form})
-
-# Eliminar cliente
-def eliminar_cliente(request, pk):
-    cliente = get_object_or_404(Cliente, pk=pk)
-    if request.method == 'POST':
-        cliente.delete()
-        # Mensaje de éxito
-        messages.success(request, 'Cliente eliminado exitosamente.')
-        return redirect('lista_clientes')
-    return render(request, 'usuarios/eliminar_cliente.html', {'cliente': cliente})    
-
-def productos(request):
-    # Aquí puedes pasar contexto si quieres
-    return render(request, 'usuarios/productos.html') 
-
-def productos(request):
-    if request.method == 'POST':
-        nombre = request.POST.get('nombre')
-        precio = request.POST.get('precio')
-        stock = request.POST.get('stock')
-        if nombre and precio and stock:
-            Producto.objects.create(
-                nombre=nombre,
-                precio=precio,
-                stock=stock
-            )
-        return redirect('productos')  # Recarga la página
+def productos_view(request):
     productos = Producto.objects.all()
-    return render(request, 'usuarios/productos.html', {'productos': productos})
+    categorias = Producto.CATEGORIAS
+    return render(request, 'productos.html', {
+        'productos': productos,
+        'categorias': categorias
+    })
 
+def categoria_view(request, categoria):
+    productos = Producto.objects.filter(categoria=categoria)
+    categoria_nombre = dict(Producto.CATEGORIAS).get(categoria, "Categoría")
+    return render(request, 'categoria.html', {
+        'productos': productos,
+        'categoria_nombre': categoria_nombre
+    })
 
+@login_required
+def agregar_carrito(request, producto_id):
+    producto = get_object_or_404(Producto, id=producto_id)
+    carrito_item, creado = CarritoItem.objects.get_or_create(
+        usuario=request.user,
+        producto=producto
+    )
+    if not creado:
+        carrito_item.cantidad += 1
+    carrito_item.save()
+    return redirect('productos')
 
- 
+@login_required
+def ver_carrito(request):
+    carrito = CarritoItem.objects.filter(usuario=request.user)
+    total_sin_igv = sum(item.subtotal for item in carrito)
+    total_con_igv = total_sin_igv * 1.18
+    return render(request, 'carrito.html', {
+        'carrito': carrito,
+        'total_sin_igv': total_sin_igv,
+        'total_con_igv': total_con_igv
+    })
